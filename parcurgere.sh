@@ -12,7 +12,6 @@ pretty_print() {
         array[i]+=","
         ((i++))
     done
-    #echo "${array[@]}"
     IFS=$',' read -r -a cuvinte <<< "${array[@]}" #cuvinte este un array cu toate field-urile din fisier ca elemente distincte
     max=0
     for cuv in "${cuvinte[@]}"
@@ -35,6 +34,7 @@ pretty_print() {
     done
     #mai sus am adaugat spatii si pipe uri fiecarui cuvant in functie de numarul maxim de litere
     IFS="," read  -r -a cuv_0 <<< "${array[0]}" #am creeat un array ce contine toate cuvintele primei linii
+    IFS="," read  -r -a cuv_0 <<< "${array[0]}" #am creeat un array ce contine toate cuvintele primei linii
     x="${#cuv_0[@]}" #am retinut numarul de cuvinte (practic numarul de coloane din csv)
 
     nr_linii=$(($x*($max+1)))
@@ -43,20 +43,35 @@ pretty_print() {
     i=0
     while [ $i -le $nr_linii ]
     do
+    i=0
+    while [ $i -le $nr_linii ]
+    do
         linii+="-"
         ((i++))
+    done
     done
     
     #mai sus am creeat string ul cu linii delimitatoare
     linie_act=()
+    linie_act=()
     j=0
+    while [ $j -le ${#cuvinte[@]} ]
     while [ $j -le ${#cuvinte[@]} ]
     do
         if [ $x -gt 0 ]
         then
             linie_act+="${cuvinte[$j]}"
             ((x--))
+            linie_act+="${cuvinte[$j]}"
+            ((x--))
         else
+            echo "$linie_act"
+            linie_act="${cuvinte[$j]}"
+            x=$((${#cuv_0[@]} - 1))
+            if [ $j -eq ${#cuv_0[@]} ]
+            then
+                echo $linii
+            fi
             echo "$linie_act"
             linie_act="${cuvinte[$j]}"
             x=$((${#cuv_0[@]} - 1))
