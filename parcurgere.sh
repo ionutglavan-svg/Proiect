@@ -12,6 +12,7 @@ pretty_print() {
         array[i]+=","
         ((i++))
     done
+    #echo "${array[@]}"
     IFS=$',' read -r -a cuvinte <<< "${array[@]}" #cuvinte este un array cu toate field-urile din fisier ca elemente distincte
     max=0
     for cuv in "${cuvinte[@]}"
