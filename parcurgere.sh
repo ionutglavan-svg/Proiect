@@ -115,11 +115,10 @@ if [ "$1" = "--select" ] ; then
     do
         array_afisare+=("$line") #se salveaza fiecare linie din fisier ca un element al array-ului
     done < <(echo "$afisare")
-    # echo "${array_afisare[@]}"
     pretty_print "${array_afisare[@]}"
 fi
 if [ "$1" = "--select-all" ] ; then
-        # echo "${arr_cvs[@]}"
+        #echo "${arr_cvs[@]}"
         pretty_print "${arr_cvs[@]}"
 fi
 if [ "$1" = "--validate" ] ; then
@@ -283,7 +282,7 @@ if [ "$1" = "--sort-by" ] ; then
     #echo "$extra"
     loc_criteriu=$(head -1 "$csv_file" | tr ',' '\n' | nl | grep -w "$criteriu_sortare" | tr -d " " | awk -F " " '{print $1}' )
     #coloana pe care se afla criteriul de sortare
-    echo "$loc_criteriu"
+    #echo "$loc_criteriu"
     if [ -z "$loc_criteriu" ] ; then
         echo "Coloana nu a fost gasita"
         exit 1
