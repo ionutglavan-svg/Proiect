@@ -1,0 +1,48 @@
+parcurgere.sh
+
+Descriere:
+    -comanda care parcurge un fisier CSV si afiseaza diverse informatii in functie
+    functionalitatea selectata de utilizator
+
+Functii:
+    --select
+        *selecteaza coloanele dupa nume
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --select "<coloana1>,<coloana2>, ..."
+    --select-all
+        *afiseaza tot fisierul
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --select-all
+    --validate
+        *afiseaza antetul si indicii de coloana
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --validate
+    --where-a
+        filtrarea liniilor dupa o conditie de egalitate
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --where-a "<conditie>"
+                #Ex:
+                    ./parcurgere.sh test.csv --where-a "id=3"
+                    >> Va afisa linia cu id-ul 3
+                    ./pargurgere.sh test.csv --where-a "category=Peripherals"
+                    >>Va afisa liniile care contin obiecte din categoria Peripherals
+    --where-n
+        filtrarea liniilor dupa un criteriul din seria : =, <, >, >=, <=
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --where-n "<conditie>"
+                #Ex:
+                    ./parcurgere.sh test.csv --where-n "id<3"
+                    >> Va afisa liniile cu id-ul <3
+                    ./pargurgere.sh test.csv --where-n "price>=2"
+                    >>Va afisa liniile care contin preturi >=2
+    --sort-by
+        sorteaza dupa o coloana numerica sau textuala
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --sort-by <coloana> asc
+                >>sortare crescatoare
+            ././parcurgere.sh <fisier.csv> --sort-by <coloana> desc
+                >>sortare descrescatoare
+    --group-by
+        numara de cate ori apare fiecare element de pe o coloana
+        Sintaxa:
+            ./parcurgere.sh <fisier.csv> --group-by <coloana>

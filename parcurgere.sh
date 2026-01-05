@@ -116,14 +116,112 @@ if [ "$1" = "--validate" ] ; then
         ((index++))
     done
 fi
-if [ "$1" = "--where" ] ; then
+if [ "$1" = "--where-n" ] ; then #criterii pentru caractere numerice
+    shift
+    arg=$1 #retin parametrul
+    ver=$1 #retin o copie destinata verificarii tipului de criteriu
+
+    arg=${arg//=/}
+    if [ "$arg" == "${ver//=/}" ]; then
+    IFS="=" read -ra cuvinte_cautare <<< "$1" 
+    sign="="
+    c0="${cuvinte_cautare[0]}" 
+    c1="${cuvinte_cautare[1]}"
+    fi
+    
+    arg=${arg//</}
+    if [ "$arg" == "${ver//</}" ]; then
+    IFS="<" read -ra cuvinte_cautare <<< "$1" 
+    sign="<"
+    c0="${cuvinte_cautare[0]}" 
+    c1="${cuvinte_cautare[1]}"
+    fi
+
+    arg=${arg//>/}
+    if [ "$arg" == "${ver//>/}" ]; then
+    IFS=">" read -ra cuvinte_cautare <<< "$1" 
+    sign=">"
+    c0="${cuvinte_cautare[0]}" 
+    c1="${cuvinte_cautare[1]}"
+    fi
+
+    arg=${arg//<=/}
+    if [ "$arg" == "${ver//<=/}" ]; then
+    IFS="<=" read -ra cuvinte_cautare <<< "$1" 
+    sign="<="
+    c0="${cuvinte_cautare[0]}" 
+    c1="${cuvinte_cautare[2]}"
+    fi
+
+    arg=${arg//>=/}
+    if [ "$arg" == "${ver//>=/}" ]; then
+    IFS=">=" read -ra cuvinte_cautare <<< "$1" 
+    sign=">="
+    c0="${cuvinte_cautare[0]}" 
+    c1="${cuvinte_cautare[2]}"
+    fi
+
+    #FIECARE IF este un caz posibil de semn (ex =, <, > etc)
+    #despart parametrul dupa criteriu si retin semnul aflat
+    #c0 este categoria in cadrul careia compar
+    #c1 este numarul/pivotul
+
+
+    # echo "${cuvinte_cautare[@]}"
+    linii_cautate="${arr_cvs[0]}"
+    #echo "${linii_cautate[@]}"
+
+    IFS="," read  -r -a cuv_0 <<< "${arr_cvs[0]}"
+    i=0 
+    while [ $i -lt "${#cuv_0[@]}" ] ; do #se cauta coloana pe care se afla c0
+        if [ "$c0" = "${cuv_0[$i]}" ]
+            then
+                numar_col=$i
+               
+            fi
+        ((i++))
+    done
+    #  echo "$numar_col"
+    for linie in "${arr_cvs[@]:1:"${#arr_cvs[@]}"}" #compar termenii corespunzatori fiecarei linii exclusiv prima
+    do
+        IFS="," read -ra caut_in_linie <<< "$linie" #caut_in_linie = array format din elementele unei linii
+                    if [ $(echo "$c1 == ${caut_in_linie[$numar_col]}" | bc) -eq 1 -a "$sign" = "=" ] #daca c1 apare pe coloana corespunzatoare si indeplineste criteriul se adauga toata linia la afisare
+                    then
+                        linii_cautate+=("$linie") #linii_cautate = liniile care vor fi afisate
+                    fi
+                    if [ $(echo "$c1 > ${caut_in_linie[$numar_col]}" | bc) -eq 1 -a "$sign" = "<" ] 
+                    then
+                        linii_cautate+=("$linie") 
+                    fi
+                    if [ $(echo "$c1 < ${caut_in_linie[$numar_col]}" | bc) -eq 1 -a "$sign" = ">" ] 
+                    then
+                        linii_cautate+=("$linie") 
+                    fi
+                    if [ $(echo "$c1 >= ${caut_in_linie[$numar_col]}" | bc) -eq 1 -a  "$sign" = "<=" ] 
+                    then
+                        linii_cautate+=("$linie") 
+                    fi
+                    if [ $(echo "$c1 <= ${caut_in_linie[$numar_col]}" | bc) -eq 1 -a "$sign" = ">=" ] 
+                    then
+                        linii_cautate+=("$linie") 
+                    fi          
+       
+    done
+    if [ "${#linii_cautate[@]}" -gt 1 ] ; then
+        pretty_print "${linii_cautate[@]}"
+        
+    else
+        echo "Reintroduceti!"
+    fi
+fi
+if [ "$1" = "--where-a" ] ; then #criterii pentru caractere alfabetice
     shift
     IFS="=" read -ra cuvinte_cautare <<< "$1" 
     # echo "${cuvinte_cautare[@]}"
     linii_cautate="${arr_cvs[0]}"
     #echo "${linii_cautate[@]}"
-    c0="${cuvinte_cautare[0]}" #elementul din antet cautat
-    c1="${cuvinte_cautare[1]}" #proprietatea pe care trebuie sa o indeplineasca
+    c0="${cuvinte_cautare[0]}" 
+    c1="${cuvinte_cautare[1]}" 
 
     IFS="," read  -r -a cuv_0 <<< "${arr_cvs[0]}"
     i=0 
@@ -140,7 +238,7 @@ if [ "$1" = "--where" ] ; then
     do
         IFS="," read -ra caut_in_linie <<< "$linie" #caut_in_linie = array format din elementele unei linii
        
-            if [ "$c1" = "${caut_in_linie[$numar_col]}" ] #daca c1 apare in linie actuala se aduga toata linia la afisare
+            if [ "$c1" = "${caut_in_linie[$numar_col]}" ] #daca c1 apare pe coloana corespunzatoare se adauga toata linia la afisare
             then
                 linii_cautate+=("$linie") #linii_cautate = liniile care vor fi afisate
             fi
@@ -207,4 +305,48 @@ if [ "$1" = "--sort-by" ] ; then
         array_afisare+=("$line") #se salveaza fiecare linie din fisier ca un element al array-ului
     done < <(echo "$sorted")
     pretty_print "${array_afisare[@]}"
+fi
+if [ "$1" = "--group-by" ] ; then
+    shift
+    coloana_selectata="$1"
+    locatie_col=$(head -1 "$csv_file" | tr ',' '\n' | nl | grep -w "$coloana_selectata" | tr -d " " | awk -F " " '{print $1}' )
+    elemente_coloana=$(cut -d "," -f${locatie_col} "$csv_file" | tail -n +2 | tr '\n' ' ' ) #se creaza un string cu elemntele coloanei
+    arr_elem_distincte=()
+    read -ra arr_elem <<< "$elemente_coloana" #transformam intr-un array elementele coloanei
+    arr_elem_distincte+=("${arr_elem[0]}")
+    i=0 #index-ul cu care pargurgem array-ul cu toate elementele
+    while [ $i -lt "${#arr_elem[@]}" ] 
+    do
+        j=0 #indexul cu care parcurgem array-ul de elemente distincte
+        check=0 #check verifica daca cuvantul mai apare in array-ul de elemente distincte
+        while [ $j -lt "${#arr_elem_distincte[@]}" ]
+        do
+            if [ "${arr_elem[i]}" = "${arr_elem_distincte[j]}" ] ;
+            then
+                check=1 
+                break
+            fi
+            j=$((j+1))
+        done
+        if [ $check -eq 0 ] ; then                  #daca elementul nu apare
+            arr_elem_distincte+=("${arr_elem[i]}")  #se adauga in array
+        fi
+        i=$((i+1))
+    done
+    #echo "${arr_elem_distincte[@]}"
+    i=0 #indexul cu care parcurgem array-ul de elemente distincte
+    while [ $i -lt "${#arr_elem_distincte[@]}" ]
+    do
+        k=0 #contorul cu care numaram de cate ori pare fiecare element
+        j=0 #indexul cu care pargurgem array-ul cu toate elementele
+        while [ $j -lt "${#arr_elem[@]}" ]
+        do
+            if [ "${arr_elem_distincte[i]}" = "${arr_elem[j]}" ] ; then
+                k=$((k+1))
+            fi
+            j=$((j+1))
+        done
+        echo "${arr_elem_distincte[i]}: $k " #afisarea finala
+        i=$((i+1))
+    done
 fi
