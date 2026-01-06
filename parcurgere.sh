@@ -44,25 +44,18 @@ pretty_print() {
     i=0
     while [ $i -le $nr_linii ]
     do
-    i=0
-    while [ $i -le $nr_linii ]
-    do
         linii+="-"
         ((i++))
     done
-    done
+    
     
     #mai sus am creeat string ul cu linii delimitatoare
     linie_act=()
-    linie_act=()
     j=0
-    while [ $j -le ${#cuvinte[@]} ]
     while [ $j -le ${#cuvinte[@]} ]
     do
         if [ $x -gt 0 ]
         then
-            linie_act+="${cuvinte[$j]}"
-            ((x--))
             linie_act+="${cuvinte[$j]}"
             ((x--))
         else
@@ -73,13 +66,7 @@ pretty_print() {
             then
                 echo $linii
             fi
-            echo "$linie_act"
-            linie_act="${cuvinte[$j]}"
-            x=$((${#cuv_0[@]} - 1))
-            if [ $j -eq ${#cuv_0[@]} ]
-            then
-                echo $linii
-            fi
+        
         fi
         ((j++))
     done
