@@ -407,3 +407,11 @@ if [ "$1" = "--stats" ] ; then
     fi
     fi
 fi
+if [ "$1" = "--print-line" ] ; then
+    shift
+    array_afisare=()
+    array_afisare+=("${arr_cvs[0]}")
+    index="$1"
+    array_afisare+=("${arr_cvs[index]}")
+    pretty_print "${array_afisare[@]}"
+fi
