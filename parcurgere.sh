@@ -353,6 +353,7 @@ fi
 if [ "$1" = "--stats" ] ; then
     shift
     index=0
+    ok=0
     IFS="," read -ra header <<< "${arr_cvs[0]}" #imparte prima linie din fisier intr-un array
     for item in "${header[@]}" #cauta pe a cata coloana e categoria ceruta
     do
@@ -365,7 +366,9 @@ if [ "$1" = "--stats" ] ; then
     done
     if [ "$item" != "$1" ]; then #daca nu l-a gasit da mesaj de eroare
         echo "Nu exista aceasta categorie"
+        ok=1
     fi
+    if [ "$ok" = 0 ]; then
     j=1 #contor de obiecte #incepe de la 1 ca sa sara peste header
     max=
     min=
@@ -375,6 +378,11 @@ if [ "$1" = "--stats" ] ; then
         IFS="," read -ra linie <<< "${arr_cvs[$j]}" #imparte fiecare linie intr-un array
         #echo "${linie[$index]}"
         val="${linie[$index]}"
+        if [[ ! "$val" =~ ^-?[0-9]*\.?[0-9]*$ ]]; then #Daca nu e coloana numerica da mesaj de eroare
+            echo "Aceasta nu e o coloana numerica"
+            ok=1
+            break
+        fi
         if [ -z "$max" ]; then
             max=$val
             min=$val
@@ -390,7 +398,10 @@ if [ "$1" = "--stats" ] ; then
         sum=$(echo "scale=3; $sum + $val" | bc -l) #limiteaza numarul de zecimale la 3
         ((j++))
     done
-    ((j--))
-    medie=$(echo "scale=3; $sum / $j" | bc -l)
-    echo -e "Numar valori: $j \nMinim: $min \nMaxim: $max \nSuma: $sum \nMedie: $medie"
+    if [ "$ok" = 0 ]; then
+        ((j--))
+        medie=$(echo "scale=3; $sum / $j" | bc -l)
+        echo -e "Numar valori: $j \nMinim: $min \nMaxim: $max \nSuma: $sum \nMedie: $medie"
+    fi
+    fi
 fi

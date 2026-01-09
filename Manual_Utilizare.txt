@@ -46,3 +46,9 @@ Functii:
         numara de cate ori apare fiecare element de pe o coloana
         Sintaxa:
             ./parcurgere.sh <fisier.csv> --group-by <coloana>
+            
+    --stats
+    	*face o statistica simpla a elementelor numerice de pe o coloana
+    	Sintaxa:
+    	    ./parcurgere.sh <fisier.csv> --stats <coloana>
+    	    
