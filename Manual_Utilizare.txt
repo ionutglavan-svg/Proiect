@@ -51,7 +51,7 @@ Functii:
     	*face o statistica simpla a elementelor numerice de pe o coloana
     	Sintaxa:
     	    ./parcurgere.sh <fisier.csv> --stats <coloana>
-    --print-liniile
+    --print-line
         *printeaza o linie
         Sintaxa:
 	    ./parcurgere.sh <fisier.csv> --print-liniile <numar linie>
