@@ -51,4 +51,7 @@ Functii:
     	*face o statistica simpla a elementelor numerice de pe o coloana
     	Sintaxa:
     	    ./parcurgere.sh <fisier.csv> --stats <coloana>
-    	    
+    --uniq
+	*elimina dublicatele din coloana ceruta
+	Sintaxa:
+	    ./parcurgere.sh <fisier.csv> --uniq <coloana>	    
