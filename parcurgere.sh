@@ -405,3 +405,47 @@ if [ "$1" = "--stats" ] ; then
     fi
     fi
 fi
+if [ "$1" = "--uniq" ] ; then
+    shift
+    criteriu="$1"
+    loc=$(head -1 "$csv_file" | tr ',' '\n' | nl | grep -w "$criteriu" | awk -F" " '{print $1}' ) #coloana pe care se afla criteriul
+    if [ -z "$loc" ] ; then
+        echo "Coloana nu a fost gasita"
+        exit 1
+    fi
+
+    prima_linie=$(echo "${arr_cvs[1]}" | tr ',' ' ') #procesam prima linie separam cuvintele cu spatiu
+    for item in $prima_linie #transformam prima linie in array
+    do
+        arr_prima_linie+=("$item")
+    done 
+    val="${arr_prima_linie[(($loc-1))]}"
+    if [[ "$val" =~ ^-?[0-9]*\.?[0-9]*$ ]]; then #verifica daca criteriul este unul numeric sau nu  
+        extra="g"
+    fi
+
+    arr_afis+=("${arr_cvs[0]}") #adauga header la afisare
+
+    sed '1d' "$csv_file" > aux2.csv #creaza fisierul aux.csv in care avem doar datele din csv fara header
+    sorted=$(sort --key="$loc" -${extra}t, aux2.csv ) #sorteaza fisierul aux.csv in functie de cheia selectata, -g este folosit in cazul in care sortam o categorie numerica
+    
+    compar=
+    while read line
+    do
+        #echo "$line"
+        IFS="," read -ra arr_line <<< "$line" #transforma linia in arr
+
+        if [ -z "$compar" ]; then
+            arr_afis+=("$line") #se salveaza fiecare linie din fisier ca un element al array-ului
+            compar="${arr_line[(($loc-1))]}"
+        elif [ "${arr_line[(($loc-1))]}" = "$compar" ]; then
+            : #do nothing
+        else
+            arr_afis+=("$line") #se salveaza fiecare linie din fisier ca un element al array-ului
+            compar="${arr_line[(($loc-1))]}"
+            #echo "$compar ;"
+        fi
+    done < <(echo "$sorted")
+
+    pretty_print "${arr_afis[@]}"
+fi
